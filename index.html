@@ -12,7 +12,8 @@
   OneSignalDeferred.push(async function(OneSignal) {
     await OneSignal.init({
       appId: "32fbc3b4-5dbe-47da-a142-e2fc62584673",
-    });
+      serviceWorkerPath: "/my-kawaii-theraty/OneSignalSDKWorker.js",
+serviceWorkerParam: { scope: "/my-kawaii-theraty/" },    });
   });
 </script><style>
 * { box-sizing: border-box; }
