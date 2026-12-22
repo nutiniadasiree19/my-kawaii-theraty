@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#fce4ec">
+<title>My Kawaii Therapy</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  font-family: -apple-system, sans-serif;
+  background: #fff0f6;
+  color: #9b4975;
+  margin: 0;
+  padding: 20px;
+}
+main { max-width: 550px; margin: auto; }
+header { text-align: center; padding: 20px; }
+.bunny { font-size: 65px; }
+h1 { font-size: 28px; }
+.card {
+  background: white;
+  border: 2px solid #f7c8df;
+  border-radius: 22px;
+  padding: 20px;
+  margin: 15px 0;
+}
+input, button {
+  font: inherit;
+  border-radius: 12px;
+  padding: 12px;
+  border: 1px solid #eab4cf;
+}
+input:not([type=checkbox]) {
+  width: 100%;
+  margin: 8px 0;
+}
+button {
+  background: #f5b8d5;
+  color: #713451;
+  cursor: pointer;
+}
+small { color: #80566d; }
+label { display: block; margin-top: 8px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="bunny">🐰🎀</div>
+<h1>My Kawaii Therapy</h1>
+<p>♡ Il mio piccolo diario della terapia ♡</p>
+<p>🌙 Terapia serale • 21:00</p>
+</header>
+
+<section class="card">
+<h2>🌸 Aggiungi una data</h2>
+<form id="form">
+<label>Data del cambio</label>
+<input id="date" type="date" required>
+<label>Trittico (gocce)</label>
+<input id="trittico" type="number" min="0" step="1" required>
+<label>EN (gocce)</label>
+<input id="en" type="number" min="0" step="1" required>
+<button type="submit">🎀 Salva nel calendario</button>
+</form>
+</section>
+
+<h2>💗 Il mio calendario</h2>
+<div id="calendar"></div>
+<p id="progress"></p>
+<small>Inserisci solo le dosi prescritte dal medico. I dati sono salvati localmente nel browser. Le notifiche non sono attive.</small>
+</main>
+
+<script>
+const key = "kawaii-therapy-v1";
+let entries = [];
+try {
+  entries = JSON.parse(localStorage.getItem(key) || "[]");
+} catch {}
+
+function save() {
+  try {
+    localStorage.setItem(key, JSON.stringify(entries));
+  } catch {
+    alert("Salvataggio locale non disponibile.");
+  }
+  render();
+}
+
+function render() {
+  const calendar = document.getElementById("calendar");
+  calendar.replaceChildren();
+  entries.sort((a,b) => a.date.localeCompare(b.date));
+
+  entries.forEach((item) => {
+    const card = document.createElement("section");
+    card.className = "card";
+
+    const title = document.createElement("h3");
+    title.textContent = "🌸 " +
+      new Date(item.date + "T12:00:00")
+      .toLocaleDateString("it-IT");
+
+    const doses = document.createElement("p");
+    doses.textContent =
+      "🎀 Trittico: " + item.t + " gocce";
+
+    const en = document.createElement("p");
+    en.textContent =
+      "💗 EN: " + item.e + " gocce";
+
+    const label = document.createElement("label");
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.checked = item.done;
+    check.onchange = () => {
+      item.done = check.checked;
+      save();
+    };
+    label.append(check, " Cambio effettuato");
+
+    const remove = document.createElement("button");
+    remove.textContent = "Elimina";
+    remove.onclick = () => {
+      if (confirm("Eliminare questa data?")) {
+        entries = entries.filter(x => x !== item);
+        save();
+      }
+    };
+
+    card.append(title, doses, en, label, remove);
+    calendar.append(card);
+  });
+
+  document.getElementById("progress").textContent =
+    "♡ Cambi completati: " +
+    entries.filter(x => x.done).length +
+    "/" + entries.length;
+}
+
+document.getElementById("form").onsubmit = (event) => {
+  event.preventDefault();
+  const date = document.getElementById("date").value;
+  if (entries.some(x => x.date === date)) {
+    alert("Questa data è già presente.");
+    return;
+  }
+  entries.push({
+    date: date,
+    t: Number(document.getElementById("trittico").value),
+    e: Number(document.getElementById("en").value),
+    done: false
+  });
+  save();
+  event.target.reset();
+};
+
+render();
+</script>
+</body>
+</html>
