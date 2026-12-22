@@ -6,8 +6,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#fce4ec">
-<title>My Kawaii Therapy</title>
-<style>
+<title>My Kawaii Therapy</title><script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "32fbc3b4-5dbe-47da-a142-e2fc62584673",
+    });
+  });
+</script><style>
 * { box-sizing: border-box; }
 body {
   font-family: -apple-system, sans-serif;
